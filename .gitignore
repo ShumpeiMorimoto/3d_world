@@ -1,0 +1,73 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Node (if a JS toolchain is added)
+node_modules/
+
+# Caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ty/
+
+# Coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+NUL
+
+# Claude Code — share settings/hooks/skills/agents/commands; keep local state out
+.claude/*
+!.claude/settings.json
+!.claude/file-size.json
+!.claude/harvest.json
+!.claude/hooks/
+!.claude/skills/
+!.claude/agents/
+!.claude/commands/
+.mcp.json
+
+# Environment variables & credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+credentials.json
+token.json
+service-account*.json
+service_account*.json
+
+# Logs & scratch
+logs/
+*.log
+.tmp/
+.scratch/
+
+# Do NOT ignore uv.lock — it should be committed for reproducible installs
+
+.claude/worktrees/
