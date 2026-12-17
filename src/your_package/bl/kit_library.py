@@ -66,6 +66,7 @@ class KitLibrary:
         flip_z: bool = False,
         collide: bool = False,
         scale: float = 1.0,
+        tilt_deg: tuple[float, float] = (0.0, 0.0),
     ) -> bpy.types.Object:
         tpl = self.template(name)
         obj = tpl.copy()
@@ -75,12 +76,18 @@ class KitLibrary:
         obj.location = location
         obj.scale = (scale, scale, scale)
         obj.rotation_euler = (
-            3.141592653589793 if flip_z else 0.0,
-            0.0,
+            3.141592653589793 if flip_z else tilt_deg[0] * 0.017453292519943295,
+            tilt_deg[1] * 0.017453292519943295,
             rot_z_deg * 0.017453292519943295,
         )
         collection.objects.link(obj)
         return obj
+
+    def material_names(self) -> list[str]:
+        return sorted(self._materials)
+
+    def material(self, name: str) -> bpy.types.Material | None:
+        return self._materials.get(name)
 
     def tint_materials(self, names: Iterable[str], factor: tuple[float, float, float]) -> None:
         for name in names:

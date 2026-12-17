@@ -4,7 +4,17 @@ from dataclasses import dataclass
 
 import bpy
 
-from your_package.bl import camera, lighting, procedural_sky, settlement_ground
+from your_package.bl import (
+    camera,
+    char_static,
+    desert_cloth,
+    desert_people,
+    kit_variants,
+    lighting,
+    procedural_sky,
+    settlement_backdrop,
+    settlement_ground,
+)
 from your_package.bl.fields import Field2D
 from your_package.bl.footprint import Box
 from your_package.bl.kit_library import KitLibrary
@@ -28,6 +38,9 @@ SUN_AZIMUTH = 335.0
 ANKER_WALLS = ("Beige 1", "Beige 2", "Beige 3")
 ANKER_WALL_TINT = (0.94, 0.87, 0.73)
 PLAN = Plan()
+CHAR_SCALE = 2.4
+STALL_SPOTS = ((-9.0, 10.0, -90.0), (9.0, 10.0, -90.0), (-9.0, -10.0, 90.0), (9.0, -10.0, 90.0))
+WELL_POS = (2.0, 5.5)
 
 
 @dataclass(frozen=True)
@@ -61,6 +74,16 @@ PROPS = {
     "palm_tall": Model("im", "SM_Nat_Palm_Tall_A", scale=2.2),
     "cactus": Model("im", "SM_Nat_Cactus_Saguaro", scale=1.5),
     "rock": Model("im", "SM_Nat_Rock_Boulder_Small", scale=1.0, sink=0.25),
+    "dune": Model("im", "SM_Nat_Dune_Small", scale=5.0, collide=False, sink=0.5),
+    "sand_rock_a": Model("sv", "rock-sand-a", scale=2.4, collide=False),
+    "sand_rock_b": Model("sv", "rock-sand-b", scale=2.4, collide=False),
+    "sand_rock_c": Model("sv", "rock-sand-c", scale=2.4, collide=False),
+    "bucket": Model("sv", "bucket", scale=2.4, collide=False),
+    "chest": Model("sv", "chest", scale=2.4),
+    "box": Model("sv", "box", scale=2.4),
+    "bedroll": Model("sv", "bedroll", scale=2.4, collide=False),
+    "cactus_short": Model("nat", "cactus_short", scale=2.4),
+    "cactus_tall": Model("nat", "cactus_tall", scale=2.4),
 }
 STALL = Model("im", "SM_Bld_MarketStall_Spice", scale=1.2)
 WELL = Model("im", "SM_Bld_WaterWell", scale=1.1)
@@ -70,6 +93,20 @@ FACADE = (
     PropSpec("crate", 0.5, (0.9, 1.1), 3.0),
     PropSpec("crate_large", 0.8, (0.9, 1.0), 1.5),
     PropSpec("pots", 0.8, (0.9, 1.1), 2.0),
+    PropSpec("bucket", 0.4, (0.9, 1.1), 1.0),
+    PropSpec("chest", 0.6, (0.9, 1.1), 0.8),
+    PropSpec("box", 0.5, (0.9, 1.1), 1.2),
+    PropSpec("sand_rock_a", 0.6, (0.7, 1.2), 1.5),
+    PropSpec("sand_rock_b", 0.6, (0.7, 1.2), 1.5),
+    PropSpec("cactus_short", 0.5, (0.8, 1.2), 1.2),
+    PropSpec("bedroll", 0.6, (1.0, 1.0), 0.6),
+)
+WALL_TINTS = (
+    (1.0, 1.0, 1.0),
+    (1.0, 0.7, 0.56),
+    (1.0, 0.84, 0.42),
+    (0.68, 0.8, 1.0),
+    (0.74, 0.94, 0.68),
 )
 
 
@@ -89,6 +126,8 @@ def _libraries() -> dict[str, KitLibrary]:
             file_glob="*/*.fbx",
             center_xy=True,
         ),
+        "sv": KitLibrary("kenney", "survival-kit", "x/Models/GLB format", "*.glb"),
+        "nat": KitLibrary("kenney", "nature-kit", "x/Models/GLTF format", "*.glb"),
     }
 
 
@@ -100,11 +139,13 @@ class Dresser:
         self.coll = coll
         self.ground = ground
 
-    def put(self, m: Model, x: float, y: float, rot_deg: float, scale: float = 1.0) -> None:
+    def put(
+        self, m: Model, x: float, y: float, rot_deg: float, scale: float = 1.0
+    ) -> bpy.types.Object:
         w, d, _ = self.libs[m.lib].size(m.name)
         r = max(w, d) * m.scale * scale / 2
         z = max(float(self.ground.sample(x + dx, y + dy)) for dx in (-r, r) for dy in (-r, r))
-        self.libs[m.lib].place(
+        return self.libs[m.lib].place(
             m.name,
             self.coll,
             (x, y, z - 0.04 - m.sink * scale),
@@ -126,27 +167,25 @@ def _plaza(dress: Dresser) -> list[Placed]:
     fixtures: list[Placed] = []
     sw, sd, _ = dress.libs[STALL.lib].size(STALL.name)
     sw, sd = sw * STALL.scale, sd * STALL.scale
-    for x, y, face in (
-        (-9.0, 10.0, -90.0),
-        (9.0, 10.0, -90.0),
-        (-9.0, -10.0, 90.0),
-        (9.0, -10.0, 90.0),
-    ):
+    for x, y, face in STALL_SPOTS:
         box = Box(x, y, face + 90.0, sw, sd)
         fixtures.append(Placed(STALL.name, box, face))
         dress.put(STALL, x, y, face + 90.0)
     ww, wd, _ = dress.libs[WELL.lib].size(WELL.name)
-    fixtures.append(Placed(WELL.name, Box(2.0, 5.5, 0.0, ww * WELL.scale, wd * WELL.scale), 0.0))
-    dress.put(WELL, 2.0, 5.5, 0.0)
+    fixtures.append(Placed(WELL.name, Box(*WELL_POS, 0.0, ww * WELL.scale, wd * WELL.scale), 0.0))
+    dress.put(WELL, *WELL_POS, 0.0)
     return fixtures
 
 
 def _scatter_outskirts(rng: random.Random, field: PropField, dress: Dresser) -> None:
     layers = (
-        ("palm", 1.6, (0.9, 1.3), 16, 18.0, 90.0),
-        ("palm_tall", 1.6, (0.9, 1.3), 14, 18.0, 100.0),
-        ("cactus", 0.8, (0.8, 1.3), 16, 25.0, 110.0),
-        ("rock", 1.8, (1.2, 2.6), 24, 22.0, 100.0),
+        ("palm", 1.6, (0.9, 1.3), 30, 18.0, 95.0),
+        ("palm_tall", 1.6, (0.9, 1.3), 26, 18.0, 105.0),
+        ("cactus", 0.8, (0.8, 1.3), 22, 25.0, 110.0),
+        ("cactus_tall", 0.8, (0.8, 1.3), 16, 22.0, 100.0),
+        ("rock", 1.8, (1.2, 2.6), 36, 22.0, 100.0),
+        ("sand_rock_c", 0.8, (0.8, 1.8), 40, 14.0, 80.0),
+        ("dune", 6.0, (1.0, 1.8), 14, 55.0, 110.0),
     )
     for key, radius, scale, count, r0, r1 in layers:
         spec = PropSpec(key, radius, scale)
@@ -165,7 +204,9 @@ def build() -> WorldSetup:
     sun_dir = procedural_sky.set_procedural_sky(SUN_ELEVATION, SUN_AZIMUTH)
     lighting.add_sun(sun_dir, SUN_STRENGTH, 0.6)
 
-    placed = layout_buildings(rng, _specs(libs), PLAN)
+    specs = _specs(libs)
+    placed = layout_buildings(rng, specs, PLAN)
+    placed += settlement_backdrop.layout_backdrop(rng, specs, PLAN, placed)
     print(f"[desert_kit] buildings={len(placed)}")
     heights = settlement_ground.make_heights(SEED, 75.0, 175.0, 24.0)
     boxes = [p.box for p in placed]
@@ -175,8 +216,13 @@ def build() -> WorldSetup:
     )
     dress = Dresser(libs, coll, heights)
     by_name = {m.name: m for m in BUILDINGS}
+    tint_cache: dict[tuple[str, tuple[float, float, float]], bpy.types.Material] = {}
     for p in placed:
-        dress.put(by_name[p.key], p.box.x, p.box.y, p.box.rot_deg)
+        obj = dress.put(by_name[p.key], p.box.x, p.box.y, p.box.rot_deg)
+        tint = rng.choice(WALL_TINTS)
+        if tint != WALL_TINTS[0]:
+            prefix = "Beige" if by_name[p.key].lib == "an" else ""
+            kit_variants.tint_object(obj, tint, tint_cache, prefix)
 
     field = PropField(placed)
     fixtures = _plaza(dress)
@@ -189,6 +235,20 @@ def build() -> WorldSetup:
     facade_clutter(rng, field, placed, FACADE)
     _scatter_outskirts(rng, field, dress)
     print(f"[desert_kit] props={len(field.items)}")
+    cloths = desert_cloth.plan_cloth(rng, placed, STALL_SPOTS, field.boxes)
+    desert_cloth.build_cloths(cloths, coll, lambda x, y: float(heights.sample(x, y)))
+    print(f"[desert_kit] cloths={len(cloths)}")
+    people = desert_people.plan_desert_people(
+        SEED, placed, field.boxes, field.items, PLAN, STALL_SPOTS, WELL_POS
+    )
+    char_static.place_people(
+        char_static.CharLibrary(),
+        coll,
+        people,
+        lambda x, y: float(heights.sample(x, y)),
+        CHAR_SCALE,
+    )
+    print(f"[desert_kit] people={len(people)}")
 
     def gz(x: float, y: float) -> float:
         return float(heights.sample(x, y))

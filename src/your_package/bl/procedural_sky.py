@@ -8,7 +8,7 @@ def set_procedural_sky(
     elevation_deg: float,
     azimuth_deg: float,
     air: float = 1.0,
-    aerosol: float = 1.0,
+    aerosol: float = 0.15,
     ground_albedo: float = 0.3,
 ) -> mathutils.Vector:
     world = bpy.data.worlds.new("World")

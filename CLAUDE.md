@@ -32,6 +32,7 @@
 ## Domain Knowledge (non-obvious constraints only)
 
 - <Only what cannot be derived from the code: invariants, removed features that must not come back, external-service quirks. Date each entry.>
+- 2026-12-14: The realistic route (UE5 + City Sample scripts under `ue/`, the facade_study / neo_city / forest / desert_village / scifi_interior worlds and their modules) was removed on the owner's decision and stays out until the PC is upgraded. Restore from tag `realistic-route-final`; do not re-add piecemeal.
 
 ## Behavioral Rules
 

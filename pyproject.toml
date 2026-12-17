@@ -39,7 +39,7 @@ force-exclude = true
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 
 [tool.ty.src]
-exclude = [".claude/", "src/your_package/bl/", "ue/"]
+exclude = [".claude/", "src/your_package/bl/"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

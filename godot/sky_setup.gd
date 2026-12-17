@@ -10,6 +10,7 @@ static func build_environment(world_name: String) -> Environment:
 	env.glow_hdr_threshold = 1.6
 	env.glow_bloom = 0.0
 	env.tonemap_exposure = 0.8
+	_apply_shared_look(env)
 	var hdr_path: String = "res://worlds/%s_sky.hdr" % world_name
 	if ResourceLoader.exists(hdr_path):
 		var sky_material: PanoramaSkyMaterial = PanoramaSkyMaterial.new()
@@ -30,6 +31,19 @@ static func build_environment(world_name: String) -> Environment:
 		env.ambient_light_energy = 0.6
 	WorldEnv.apply(env, world_name)
 	return env
+
+static func _apply_shared_look(env: Environment) -> void:
+	env.ssao_radius = 1.6
+	env.ssao_intensity = 2.4
+	env.ssao_power = 1.6
+	env.ssao_detail = 0.6
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.80, 0.87, 0.96)
+	env.fog_density = 0.003
+	env.fog_sky_affect = 0.0
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.1
+	env.adjustment_saturation = 1.12
 
 static func make_fallback_sun() -> DirectionalLight3D:
 	var sun: DirectionalLight3D = DirectionalLight3D.new()

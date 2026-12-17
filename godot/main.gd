@@ -7,7 +7,7 @@ var _player: Player
 
 func _ready() -> void:
 	RenderingServer.set_debug_generate_wireframes(true)
-	var world_name: String = CliArgs.get_value("world", "forest")
+	var world_name: String = CliArgs.get_value("world", "desert_kit")
 	_world = WorldLoader.load_world(world_name)
 	if _world == null:
 		get_tree().quit(1)
@@ -17,9 +17,9 @@ func _ready() -> void:
 	var env_node: WorldEnvironment = WorldEnvironment.new()
 	env_node.environment = SkySetup.build_environment(world_name)
 	var gi_mode: String = CliArgs.get_value("gi", "")
+	FogRule.apply(env_node.environment, world_name)
 	GiSetup.apply(env_node.environment, gi_mode)
 	add_child(env_node)
-	print("panel lights: ", PanelLights.configure(_world))
 	if WorldLoader.has_directional_light(_world):
 		WorldLoader.configure_lights(_world, SHADOW_DISTANCE)
 	else:

@@ -6,6 +6,7 @@ class Pose:
 	var location: Vector3
 	var target: Vector3
 	var hfov_deg: float
+	var perf: bool = false
 
 static func to_godot(v: Array) -> Vector3:
 	return Vector3(float(v[0]), float(v[2]), -float(v[1]))
@@ -23,6 +24,7 @@ static func load_poses(path: String) -> Array[Pose]:
 		pose.location = to_godot(entry["location"])
 		pose.target = to_godot(entry["target"])
 		pose.hfov_deg = float(entry["hfov_deg"])
+		pose.perf = bool(entry.get("perf", false))
 		result.append(pose)
 	return result
 

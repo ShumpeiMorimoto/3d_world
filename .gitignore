@@ -75,10 +75,3 @@ logs/
 # Do NOT ignore uv.lock — it should be committed for reproducible installs
 
 .claude/worktrees/
-
-# Unreal project
-ue/FacadeCompare/Saved/
-ue/FacadeCompare/Intermediate/
-ue/FacadeCompare/DerivedDataCache/
-ue/FacadeCompare/Binaries/
-ue/FacadeCompare/Content/

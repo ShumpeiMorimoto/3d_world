@@ -1,8 +1,6 @@
 class_name PoseCapture
 extends Node
 
-const PERF_POSES: Array[String] = ["street", "walk"]
-
 var poses: Array[PoseFile.Pose]
 var out_dir: String
 var world_name: String
@@ -13,19 +11,21 @@ func _ready() -> void:
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	PerfProbe.prepare_window()
+	await get_tree().create_timer(0.5).timeout
 	var camera: Camera3D = PoseFile.make_camera(poses[0])
 	add_child(camera)
 	camera.current = true
 	var settle: float = 5.0 if gi_mode == GiSetup.MODE_SDFGI else 2.0
 	for pose: PoseFile.Pose in poses:
+		PerfProbe.prepare_window()
 		PoseFile.place(camera, pose)
 		await get_tree().create_timer(settle).timeout
 		await _shot(pose.name)
 	PerfProbe.prepare_window()
 	await get_tree().create_timer(1.0).timeout
 	for pose: PoseFile.Pose in poses:
-		if not PERF_POSES.has(pose.name):
+		if not pose.perf:
 			continue
 		PoseFile.place(camera, pose)
 		await PerfProbe.measure(get_tree(), pose.name, gi_mode if gi_mode != "" else "off")
